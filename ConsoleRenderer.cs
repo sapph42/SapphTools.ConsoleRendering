@@ -108,6 +108,7 @@ public sealed class ConsoleRenderer : NormalizeRenderer {
             if (++indent == 4) {
                 return false;
             }
+        }
             if (indent == line.Length || line[indent] is not ('`' or '~')) {
                 return false;
             }
@@ -120,8 +121,6 @@ public sealed class ConsoleRenderer : NormalizeRenderer {
             info = line[end..].Trim(" \t");
             return length >= 3;
         }
-        return false;
-    }
     private sealed class ConsoleFenceRenderer : NormalizeObjectRenderer<FencedCodeBlock> {
         protected override void Write(NormalizeRenderer renderer, FencedCodeBlock obj) {
             ConsoleRenderer console = (ConsoleRenderer)renderer;
