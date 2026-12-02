@@ -16,7 +16,9 @@ internal enum Language {
     [InfoString("spl", "splunk")]
     Spl,
     [InfoString("json")]
-    Json
+    Json,
+    [InfoString("python", "py")]
+    Python
 }
 internal static class LanguageExtensions {
     private static Dictionary<Language, string[]> _infoStringsCacheByLanguage = [];
