@@ -21,6 +21,7 @@ public sealed class ConsoleRenderer : NormalizeRenderer {
     }
 
     public bool UseColor { get; set; }
+    public ConsoleColor DefaultForeground { get; set; } = ConsoleColor.Gray;
 
     public ConsoleRenderer(TextWriter writer, bool useColor = true) : base(new TerminalWriter(writer)) {
         UseColor = useColor;
@@ -47,14 +48,17 @@ public sealed class ConsoleRenderer : NormalizeRenderer {
         }
         if (fenceLength != 0) {
             int removed = 0;
+            Console.ForegroundColor = ConsoleColor.Gray;
             while (removed < fenceIndent && removed < line.Length && line[removed] == ' ') {
                 removed++;
             }
             WriteCode(output, line[removed..], highlighter);
         } else {
+            Console.ForegroundColor = DefaultForeground;
             output.Write(line);
             Debug.WriteLine($"UNFORMATTED: {line}");
         }
+        Console.ForegroundColor = DefaultForeground;
         output.WriteLine();
         output.Flush();
     }
@@ -78,6 +82,7 @@ public sealed class ConsoleRenderer : NormalizeRenderer {
     public void ResetStream() {
         fenceLength = 0;
         highlighter = null;
+        Console.ForegroundColor = DefaultForeground;
     }
 
     public static void RenderUtf8(TextReader reader, Stream destination, bool useColor = true) {
