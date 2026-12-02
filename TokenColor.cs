@@ -5,5 +5,6 @@ internal enum TokenColor {
     String,
     Number,
     Comment,
-    Name
+    Name,
+    Type
 }
