@@ -98,13 +98,14 @@ internal sealed class CodeHighlighter {
                 ReadOnlySpan<char> word = line[start..index];
                 ReadOnlySpan<char> after = line[index..].TrimStart();
                 TokenColor? color = rules.Keywords.Contains(word.ToString()) ? TokenColor.Keyword : null;
+                color ??= rules.Types.Contains(word.ToString()) ? TokenColor.Type : null;
                 if (color is null && ((language == Language.Css && after.StartsWith(":")) ||
                                       (language == Language.PowerShell && word.Contains('-')) ||
                                       (language == Language.Spl && after.StartsWith("(")))) {
                     color = TokenColor.Name;
                 }
 
-                if (color is { } tokenColor) {
+                if (color is TokenColor tokenColor) {
                     output.WriteToken(word, tokenColor);
                     Debug.WriteLine($"{color,-11}: {word}");
                 } else {

@@ -109,18 +109,18 @@ public sealed class ConsoleRenderer : NormalizeRenderer {
                 return false;
             }
         }
-            if (indent == line.Length || line[indent] is not ('`' or '~')) {
-                return false;
-            }
-            marker = line[indent];
-            int end = indent + 1;
-            while (end < line.Length && line[end] == marker) {
-                end++;
-            }
-            length = end - indent;
-            info = line[end..].Trim(" \t");
-            return length >= 3;
+        if (indent == line.Length || line[indent] is not ('`' or '~')) {
+            return false;
         }
+        marker = line[indent];
+        int end = indent + 1;
+        while (end < line.Length && line[end] == marker) {
+            end++;
+        }
+        length = end - indent;
+        info = line[end..].Trim(" \t");
+        return length >= 3;
+    }
     private sealed class ConsoleFenceRenderer : NormalizeObjectRenderer<FencedCodeBlock> {
         protected override void Write(NormalizeRenderer renderer, FencedCodeBlock obj) {
             ConsoleRenderer console = (ConsoleRenderer)renderer;
