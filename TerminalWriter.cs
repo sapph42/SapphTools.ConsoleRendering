@@ -33,17 +33,20 @@ internal sealed class TerminalWriter(TextWriter destination) : TextWriter {
         if (value.IsEmpty) {
             return;
         }
-
         Destination.Write(color switch {
-            TokenColor.Keyword => "\u001b[35m",
-            TokenColor.String => "\u001b[32m",
-            TokenColor.Number => "\u001b[36m",
+            TokenColor.Keyword => "\u001b[95m",
+            TokenColor.String => "\u001b[92m",
+            TokenColor.Number => "\u001b[96m",
             TokenColor.Comment => "\u001b[90m",
-            TokenColor.Name => "\u001b[34m",
+            TokenColor.Name => "\u001b[94m",
+            TokenColor.Type => "\u001b[93m",
             _ => throw new ArgumentOutOfRangeException(nameof(color))
         });
+        Destination.Flush();
         Write(value);
+        Destination.Flush();
         Destination.Write("\u001b[39m");
+        Destination.Flush();
     }
 
     private static char Printable(char value) =>
