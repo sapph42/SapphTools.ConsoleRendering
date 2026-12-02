@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Diagnostics.SymbolStore;
-using System.Text;
-using System.Threading.Channels;
+﻿using System.Diagnostics;
 
 namespace SapphTools.ConsoleRendering;
 
@@ -51,6 +46,7 @@ internal sealed class CodeHighlighter {
             char current = rest[0];
             if (rules.LineComment is not null && StartsWith(rest, rules.LineComment)) {
                 output.WriteToken(rest, TokenColor.Comment);
+                Debug.WriteLine($"COMMENT    : {rest}");
                 break;
             }
             if (rules.BlockComment is (string open, string close) && StartsWith(rest, open)) {
@@ -69,6 +65,7 @@ internal sealed class CodeHighlighter {
             if (IsNumberStart(rest)) {
                 index = NumberEnd(line, index);
                 output.WriteToken(line[start..index], TokenColor.Number);
+                Debug.WriteLine($"NUMBER     : {line[start..index]}");
                 continue;
             }
             if (language == Language.Css &&
@@ -81,8 +78,9 @@ internal sealed class CodeHighlighter {
                         )
                     )) {
                 index = IdentifierEnd(line, index + 1, allowHyphens: true);
-                output.WriteToken(line[start..index],
-                    current == '@' ? TokenColor.Keyword : TokenColor.Name);
+                TokenColor color = current == '@' ? TokenColor.Keyword : TokenColor.Name;
+                output.WriteToken(line[start..index], color);
+                Debug.WriteLine($"{color,-11}: {line[start..index]}");
                 continue;
             }
             if ((language == Language.PowerShell
@@ -92,6 +90,7 @@ internal sealed class CodeHighlighter {
                     ) {
                 index = VariableEnd(line, index);
                 output.WriteToken(line[start..index], TokenColor.Name);
+                Debug.WriteLine($"NAME       : {line[start..index]}");
                 continue;
             }
             if (IsIdentifierStart(current) || (language == Language.Css && current == '-')) {
@@ -107,13 +106,16 @@ internal sealed class CodeHighlighter {
 
                 if (color is { } tokenColor) {
                     output.WriteToken(word, tokenColor);
+                    Debug.WriteLine($"{color,-11}: {word}");
                 } else {
                     output.Write(word);
+                    Debug.WriteLine($"UNFORMATTED: {word}");
                 }
 
                 continue;
             }
             output.Write(current);
+            Debug.WriteLine($"UNFORMATTED: {current}");
             index++;
         }
     }
@@ -280,10 +282,12 @@ internal sealed class CodeHighlighter {
             if (current == '<' && rest.Length > prefixLength && char.IsLetter(rest[prefixLength])) {
                 insideTag = needTagName = true;
                 output.WriteToken(rest[..prefixLength], TokenColor.Keyword);
+                Debug.WriteLine($"KEYWORD    : {rest[..prefixLength]}");
                 return index + prefixLength;
             }
 
             output.Write(current);
+            Debug.WriteLine($"UNFORMATTED: {current}");
             return index + 1;
         }
 
@@ -291,17 +295,20 @@ internal sealed class CodeHighlighter {
             int length = current == '>' ? 1 : 2;
             insideTag = needAttributeValue = false;
             output.WriteToken(rest[..length], TokenColor.Keyword);
+            Debug.WriteLine($"KEYWORD    : {rest[..length]}");
             return index + length;
         }
 
         if (char.IsWhiteSpace(current)) {
             output.Write(current);
+            Debug.WriteLine($"UNFORMATTED: {current}");
             return index + 1;
         }
 
         if (current == '=') {
             needAttributeValue = true;
             output.Write(current);
+            Debug.WriteLine($"UNFORMATTED: {current}");
             return index + 1;
         }
 
@@ -318,6 +325,7 @@ internal sealed class CodeHighlighter {
             }
 
             output.WriteToken(line[index..end], TokenColor.String);
+            Debug.WriteLine($"STRING     : {line[index..end]}");
             return end;
         }
 
@@ -325,8 +333,9 @@ internal sealed class CodeHighlighter {
         while (nameEnd < line.Length && (IsIdentifierPart(line[nameEnd]) || line[nameEnd] is '-' or ':' or '.')) {
             nameEnd++;
         }
-
-        output.WriteToken(line[index..nameEnd], needTagName ? TokenColor.Keyword : TokenColor.Name);
+        TokenColor color = needTagName ? TokenColor.Keyword : TokenColor.Name;
+        output.WriteToken(line[index..nameEnd], color);
+        Debug.WriteLine($"{color,-11}: {line[index..nameEnd]}");
         needTagName = false;
         return nameEnd;
     }
@@ -370,6 +379,7 @@ internal sealed class CodeHighlighter {
         TokenColor color = language == Language.Json && region.Color == TokenColor.String &&
             activeRegion is null && line[index..].TrimStart().StartsWith(":") ? TokenColor.Name : region.Color;
         output.WriteToken(line[start..index], color);
+        Debug.WriteLine($"{color,-11}: {line[start..index]}");
         return index;
     }
 }

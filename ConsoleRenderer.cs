@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Diagnostics;
+using System.Text;
 using Markdig.Renderers.Normalize;
 using Markdig.Syntax;
 
@@ -52,6 +53,7 @@ public sealed class ConsoleRenderer : NormalizeRenderer {
             WriteCode(output, line[removed..], highlighter);
         } else {
             output.Write(line);
+            Debug.WriteLine($"UNFORMATTED: {line}");
         }
         output.WriteLine();
         output.Flush();
@@ -88,6 +90,7 @@ public sealed class ConsoleRenderer : NormalizeRenderer {
             lexer.WriteLine(output, line);
         } else {
             output.Write(line);
+            Debug.WriteLine($"UNFORMATTED: {line}");
         }
     }
 
