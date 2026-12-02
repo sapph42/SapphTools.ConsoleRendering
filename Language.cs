@@ -1,4 +1,6 @@
-﻿namespace SapphTools.ConsoleRendering;
+﻿using System.Reflection;
+
+namespace SapphTools.ConsoleRendering;
 
 internal enum Language {
     [InfoString("powershell", "pwsh", "ps", "ps1")]
@@ -21,39 +23,27 @@ internal enum Language {
     Python
 }
 internal static class LanguageExtensions {
-    private static Dictionary<Language, string[]> _infoStringsCacheByLanguage = [];
-    private static Dictionary<string, Language> _infoStringsCacheByInfoString = [];
+    private static readonly Dictionary<string, Language> _languagesByInfoString;
+
+    static LanguageExtensions() {
+        _languagesByInfoString = new(StringComparer.OrdinalIgnoreCase);
+
+        foreach (Language language in Enum.GetValues<Language>()) {
+            var field = typeof(Language).GetField(language.ToString())!;
+            foreach (InfoStringAttribute attribute in field.GetCustomAttributes<InfoStringAttribute>()) {
+                foreach (string infoString in attribute.InfoStrings) {
+                    _languagesByInfoString.TryAdd(infoString, language);
+                }
+            }
+        }
+    }
 
     extension(Language) {
-        public static Language? FromInfoString(string infoString) {
-            infoString = infoString.ToLowerInvariant();
-            if (_infoStringsCacheByInfoString.TryGetValue(infoString, out Language language)) {
-                return language;
-            }
-            foreach (Language lang in Enum.GetValues<Language>()) {
-                if (lang.InfoStrings.Contains(infoString, StringComparer.OrdinalIgnoreCase)) {
-                    _infoStringsCacheByInfoString[infoString] = lang;
-                    return lang;
-                }
-            }
-            return null;
-        }
-        public static Language? FromInfoString(ReadOnlySpan<char> infoString) => FromInfoString(infoString.ToString());
-    }
-    extension(Language language) {
-        public string[] InfoStrings {
-            get {
-                if (!_infoStringsCacheByLanguage.TryGetValue(language, out string[]? infoStrings)) {
-                    infoStrings = language.GetType()
-                        .GetField(language.ToString())?
-                        .GetCustomAttributes(typeof(InfoStringAttribute), false)
-                        .OfType<InfoStringAttribute>()
-                        .SelectMany(attr => attr.InfoStrings)
-                        .ToArray() ?? [];
-                    _infoStringsCacheByLanguage[language] = infoStrings;
-                }
-                return infoStrings;
-            }
-        }
+        public static Language? FromInfoString(string infoString) =>
+            _languagesByInfoString.TryGetValue(infoString, out Language language) ? language : null;
+
+        public static Language? FromInfoString(ReadOnlySpan<char> infoString) =>
+            _languagesByInfoString.GetAlternateLookup<ReadOnlySpan<char>>()
+                .TryGetValue(infoString, out Language language) ? language : null;
     }
 }
